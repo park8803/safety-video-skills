@@ -1,3 +1,5 @@
+<img src="docs/img/banner.png" alt="Safety × Claude" width="100%">
+
 # 안전보건 영상 제작 스킬 모음 (safety-video-skills)
 
 현장 안전보건팀에서 Claude로 안전 교육 영상을 만들며 쌓은 방법을 **Claude 스킬**로 정리한 저장소입니다. 스킬은 "이런 일을 할 때는 이 순서와 규칙대로 하라"는 설명서(`SKILL.md`)이고, Claude가 일에 맞는 스킬을 알아서 꺼내 씁니다.
@@ -16,13 +18,13 @@
 
 ## 설치
 ### claude.ai (웹·데스크톱 앱)
-1. 이 페이지 오른쪽 위 **Code → Download ZIP**으로 받고 압축을 풉니다. (또는 `dist/` 폴더의 스킬별 zip을 바로 받습니다)
+1. `dist/` 폴더에서 원하는 스킬 zip을 받습니다(가입 필요 없음). 전부 받으려면 **Code → Download ZIP**.
 2. claude.ai **설정 → 기능(Capabilities) → 스킬(Skills)**에서 **스킬 업로드**를 누르고 `dist/<스킬이름>.zip`을 올립니다.
 3. 대화에서 "위클리토픽 16편 넘어짐 주제로 숏폼 만들어 줘"처럼 말하면 Claude가 해당 스킬을 씁니다.
 
 ### Claude Code
 ```bash
-# 방법 1: 플러그인으로 한 번에 (저장소 접근 권한 필요)
+# 방법 1: 플러그인으로 한 번에
 /plugin marketplace add park8803/safety-video-skills
 /plugin install safety-video@safety-video-skills
 
