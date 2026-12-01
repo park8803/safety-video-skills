@@ -1,0 +1,233 @@
+<!-- 밈 패러디 견본 장면. window.render(t)로 t초 화면을 그린다. 필요한 파일: fonts/Pretendard-*.otf, cut/a1~a4.png(잘못된 모습 포즈), cut/b1~b3.png(장비 단계), logocard.png(로고 엔딩), (선택) dance/d0001.png… + dance.js -->
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:P;src:url(fonts/Pretendard-Medium.otf);font-weight:500}
+@font-face{font-family:P;src:url(fonts/Pretendard-Bold.otf);font-weight:700}
+@font-face{font-family:P;src:url(fonts/Pretendard-ExtraBold.otf);font-weight:800}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#000;font-family:P,sans-serif}
+#c{position:absolute;inset:0}
+.abs{position:absolute}
+</style></head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="dance.js"></script>
+<script>
+const W=1080,H=1920,FPS=30;
+const cv=document.getElementById('c'),x=cv.getContext('2d');
+const IM={};
+const names=['a1','a2','a3','a4','b1','b2','b3','logo'];
+let loaded=0;const DN=window.DN||0,DFPS=window.DFPS||24,DSC=window.DSC||1;const DF=[];
+for(let i=0;i<DN;i++){const im=new Image();im.onload=()=>{loaded++};im.src='dance/d'+String(i+1).padStart(4,'0')+'.png';DF.push(im)}
+names.forEach(n=>{const i=new Image();i.onload=()=>{loaded++};i.src=(n==='logo'?'logocard.png':'cut/'+n+'.png');IM[n]=i});
+window.ready=()=>loaded===names.length+DN && document.fonts.check('800 40px P');
+document.fonts.load('800 40px P');document.fonts.load('700 40px P');document.fonts.load('500 40px P');
+
+// ---- timeline (sec)
+const T={x:6.2, d2:8.6, o1:10.0, o2:12.8, o3:15.6, rules:19.6, logo:28.6, end:31.6};
+window.T=T;
+const BEAT=60/124;
+const ease=t=>t<0?0:t>1?1:1-Math.pow(1-t,3);
+const back=t=>{t=Math.max(0,Math.min(1,t));const c=1.9;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+function rnd(s){const v=Math.sin(s*12.9898)*43758.5453;return v-Math.floor(v)}
+
+function rr(X,Y,w,h,r){x.beginPath();x.roundRect(X,Y,w,h,r)}
+function txt(s,X,Y,size,col,wt=800,al='center',base='middle'){x.font=`${wt} ${size}px P`;x.fillStyle=col;x.textAlign=al;x.textBaseline=base;x.fillText(s,X,Y)}
+function stroketxt(s,X,Y,size,col,sc,lw,wt=800){x.font=`${wt} ${size}px P`;x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.strokeStyle=sc;x.lineWidth=lw;x.strokeText(s,X,Y);x.fillStyle=col;x.fillText(s,X,Y)}
+
+// stage background
+function stage(t,hueShift){
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#06061a');g.addColorStop(.6,'#120a2a');g.addColorStop(1,'#1d0c1c');
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+  // LED wall blocks
+  x.save();x.globalAlpha=.18;
+  for(let i=0;i<12;i++)for(let j=0;j<8;j++){const v=(Math.sin(t*3+i*.7+j*.5)+1)/2;x.fillStyle=`hsl(${(hueShift+i*8+j*12)%360},90%,${30+v*30}%)`;x.fillRect(i*92,200+j*92,86,86)}
+  x.restore();
+  // beams
+  x.save();x.globalCompositeOperation='lighter';
+  for(let k=0;k<5;k++){const a=Math.sin(t*1.3+k*1.7)*0.45;const cx=120+k*210;
+    const gg=x.createLinearGradient(cx,0,cx,H*.95);const hue=[0,120,350,200,45][k];
+    gg.addColorStop(0,`hsla(${hue},100%,65%,.55)`);gg.addColorStop(1,`hsla(${hue},100%,60%,0)`);
+    x.fillStyle=gg;x.save();x.translate(cx,-40);x.rotate(a);x.beginPath();x.moveTo(-14,0);x.lineTo(14,0);x.lineTo(240,H*1.05);x.lineTo(-240,H*1.05);x.closePath();x.fill();x.restore()}
+  x.restore();
+  // floor
+  const fg=x.createLinearGradient(0,1380,0,H);fg.addColorStop(0,'#1a1030');fg.addColorStop(1,'#050308');x.fillStyle=fg;x.fillRect(0,1380,W,H-1380);
+  x.save();x.globalAlpha=.5;const sp=x.createRadialGradient(540,1500,20,540,1500,420);sp.addColorStop(0,'rgba(255,240,220,.55)');sp.addColorStop(1,'rgba(255,240,220,0)');x.fillStyle=sp;x.beginPath();x.ellipse(540,1500,440,110,0,0,7);x.fill();x.restore();
+  // snow
+  x.fillStyle='rgba(255,255,255,.85)';
+  for(let i=0;i<90;i++){const sx=(rnd(i)*W+Math.sin(t+i)*30)%W;const sy=((rnd(i+50)*H+t*(80+rnd(i+9)*120))%H);x.beginPath();x.arc(sx,sy,2+rnd(i+3)*4,0,7);x.fill()}
+}
+
+function char(img,cx,by,scale,rot=0,flip=1,jx=0,jy=0){
+  const w=img.width*scale,h=img.height*scale;
+  x.save();x.translate(cx+jx,by+jy);x.rotate(rot);x.scale(flip,1);
+  // shadow
+  x.save();x.globalAlpha=.45;x.fillStyle='#000';x.beginPath();x.ellipse(0,-6,w*.32,22,0,0,7);x.fill();x.restore();
+  x.drawImage(img,-w/2,-h,w,h);x.restore();
+}
+
+// fancam overlay UI
+function fancamUI(t,day){
+  // grain
+  x.save();x.globalAlpha=.06;for(let i=0;i<500;i++){x.fillStyle=rnd(i+t*999)>.5?'#fff':'#000';x.fillRect(rnd(i*3+t*77)*W,rnd(i*7+t*55)*H,3,3)}x.restore();
+  // vignette
+  const v=x.createRadialGradient(540,960,500,540,960,1150);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.6)');x.fillStyle=v;x.fillRect(0,0,W,H);
+  // top title bar (fancam style)
+  const tg=x.createLinearGradient(0,0,0,360);tg.addColorStop(0,'rgba(0,0,0,.75)');tg.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=tg;x.fillRect(0,0,W,360);
+  rr(48,88,120,52,10);x.fillStyle='#fff';x.fill();txt('4K',108,115,34,'#000',800);
+  txt(day===1?"[직캠] 산타 캐릭터 '산타복' 무대":"[직캠] 산타 캐릭터 '장식 추가' ver.",188,115,44,'#fff',800,'left');
+  txt(day===1?'DAY 1 · 연말 무대 · 세로 직캠 FanCam':'DAY 2 · 둘째 날 · 세로 직캠 FanCam',188,172,30,'rgba(255,255,255,.8)',600,'left');
+  // REC
+  if(Math.floor(t*2)%2===0){x.fillStyle='#ff3b3b';x.beginPath();x.arc(970,115,14,0,7);x.fill()}
+  txt('REC',935,115,28,'#fff',800,'right');
+  const s=Math.floor(t);txt(`00:${String(s).padStart(2,'0')}:${String(Math.floor((t%1)*30)).padStart(2,'0')}`,1032,165,26,'rgba(255,255,255,.75)',600,'right');
+  // views counter bottom
+  const bg=x.createLinearGradient(0,1560,0,H);bg.addColorStop(0,'rgba(0,0,0,0)');bg.addColorStop(1,'rgba(0,0,0,.8)');x.fillStyle=bg;x.fillRect(0,1560,W,H-1560);
+}
+function viewsBar(t,label,val){
+  rr(48,1700,W-96,120,28);x.fillStyle='rgba(255,255,255,.14)';x.fill();
+  txt('▶',100,1760,44,'#fff',800);
+  txt(label,150,1742,30,'rgba(255,255,255,.75)',600,'left');
+  txt(val,150,1786,44,'#fff',800,'left');
+  txt('♥ 좋아요',1000,1760,34,'#ff5f7a',800,'right');
+}
+
+function caption(s,y,a,size=64,bgc='rgba(0,0,0,0)'){
+  if(a<=0)return;x.save();x.globalAlpha=a;
+  const k=.85+.15*back(a);x.translate(540,y);x.scale(k,k);
+  stroketxt(s,0,0,size,'#fff','rgba(0,0,0,.85)',14);x.restore();
+}
+function pill(s,y,a,col='#3182F6',size=46){
+  if(a<=0)return;x.save();x.globalAlpha=a;x.font=`800 ${size}px P`;const w=x.measureText(s).width+80;
+  x.translate(540,y);const k=back(a);x.scale(k,k);rr(-w/2,-size*.95,w,size*1.9,size*.95);x.fillStyle=col;x.fill();txt(s,0,0,size,'#fff',800);x.restore();
+}
+
+function bigX(p){ // p 0..1
+  if(p<=0)return;const k=back(p*1.3);x.save();x.translate(540,900);x.scale(k*1.0,k*1.0);x.rotate(-.08);
+  x.lineCap='round';x.strokeStyle='rgba(0,0,0,.35)';x.lineWidth=110;
+  for(const off of [12]){x.beginPath();x.moveTo(-300+off,-300+off);x.lineTo(300+off,300+off);x.moveTo(300+off,-300+off);x.lineTo(-300+off,300+off);x.stroke()}
+  x.strokeStyle='#F04452';x.lineWidth=100;x.beginPath();x.moveTo(-300,-300);x.lineTo(300,300);x.moveTo(300,-300);x.lineTo(-300,300);x.stroke();x.restore();
+}
+function bigO(p,cx=540,cy=880,R=330){
+  if(p<=0)return;const k=back(p*1.3);x.save();x.translate(cx,cy);x.scale(k,k);
+  x.strokeStyle='rgba(0,0,0,.3)';x.lineWidth=90;x.beginPath();x.arc(10,10,R,0,7);x.stroke();
+  x.strokeStyle='#3182F6';x.lineWidth=80;x.beginPath();x.arc(0,0,R,0,7);x.stroke();x.restore();
+}
+function frost(a){
+  if(a<=0)return;x.save();x.globalAlpha=a;
+  const g=x.createRadialGradient(540,960,350,540,960,1100);g.addColorStop(0,'rgba(180,220,255,0)');g.addColorStop(1,'rgba(200,235,255,.85)');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.strokeStyle='rgba(255,255,255,.7)';x.lineWidth=3;
+  for(let i=0;i<40;i++){const ang=rnd(i)*6.28;const r0=700+rnd(i+1)*200;let px=540+Math.cos(ang)*r0,py=960+Math.sin(ang)*r0*1.3;x.beginPath();x.moveTo(px,py);for(let j=0;j<5;j++){px-=Math.cos(ang+(rnd(i*j+2)-.5))*40;py-=Math.sin(ang+(rnd(i*j+5)-.5))*40;x.lineTo(px,py)}x.stroke()}
+  x.restore();
+}
+
+function scene1(t){
+  // camera: handheld + slow zoom in, punch-in at 3.5s
+  const zoom=1+ .06*t/6 + (t>3.4?0.18*ease((t-3.4)/.5):0);
+  const hx=Math.sin(t*2.1)*8+Math.sin(t*5.3)*4, hy=Math.cos(t*1.7)*6;
+  x.save();x.translate(540+hx,1000+hy);x.scale(zoom,zoom);x.translate(-540,-1000);
+  stage(t,0);
+  const frozen=t>=T.x;
+  const tt=frozen?T.x:t;
+  const bi=Math.floor(tt/BEAT);const ph=(tt/BEAT)%1;
+  let img=IM[['a1','a2','a3','a4'][bi%4]];
+  let bounce=-Math.abs(Math.sin(ph*Math.PI))*40, vid=false;
+  if(DN){const fi=Math.floor(tt*DFPS);const L=DN-1;const k=fi%(2*L);img=DF[k<=L?k:2*L-k];bounce=0;vid=true}
+  const shiver= tt>2.0 ? (rnd(Math.floor(tt*30))-.5)*14*cl((tt-2)/2,0,1):0;
+  if(vid) char(img,540,1580,DSC,0,1,shiver*.5,0); else char(img,540,1580,1.3,Math.sin(ph*Math.PI*2)*.04,(bi%8<4)?1:-1,shiver,bounce);
+  x.restore();
+  frost(cl((t-2.6)/3,0,1)*.75);
+  fancamUI(t,1);
+  const v=Math.floor(950*ease(t/5.5));
+  viewsBar(t,'조회수',`${v}만 회`);
+  // captions
+  caption('그 산타복 직캠… 🎅',470,cl((t-.3)/.4,0,1)*(t<3.2?1:cl((3.6-t)/.3,0,1)),74);
+  caption('현장 버전입니다',560,cl((t-.9)/.4,0,1)*(t<3.2?1:cl((3.6-t)/.3,0,1)),74);
+  // temperature
+  if(t>2.4){const a=cl((t-2.4)/.4,0,1);x.save();x.globalAlpha=a;rr(620,250,410,110,24);x.fillStyle='rgba(30,120,255,.85)';x.fill();txt('❄ 체감 -12℃',825,305,52,'#fff',800);x.restore()}
+  caption('(덜덜덜…) 🥶',520,cl((t-3.8)/.3,0,1)*(t<T.x?1:0),78);
+  if(frozen){
+    const p=(t-T.x)/.35;
+    x.fillStyle=`rgba(0,0,0,${cl(p,0,1)*.35})`;x.fillRect(0,0,W,H);
+    bigX(cl(p,0,1));
+    pill('얇은 옷으로 야외작업 = 저체온증 위험',1380,cl((t-T.x-.35)/.3,0,1),'#F04452',46);
+  }
+}
+
+function itemLabel(n,s,a){
+  if(a<=0)return;x.save();x.globalAlpha=a;const k=back(a);x.translate(540,1390);x.scale(k,k);
+  x.font='800 56px P';const w=x.measureText(s).width+170;rr(-w/2,-62,w,124,62);x.fillStyle='#fff';x.fill();
+  x.beginPath();x.arc(-w/2+64,0,40,0,7);x.fillStyle='#3182F6';x.fill();txt(String(n),-w/2+64,2,46,'#fff',800);
+  txt(s,-w/2+114,2,56,'#191F28',800,'left');x.restore();
+}
+
+function scene2(t){ // t from T.d2
+  const lt=t; const abs=t+T.d2;
+  const stages=[[0,'a4'],[T.o1-T.d2,'b1'],[T.o2-T.d2,'b2'],[T.o3-T.d2,'b3']];
+  let cur='a4',since=99;for(const [s,n] of stages){if(lt>=s){cur=n;since=lt-s}}
+  const zoom=1.05+(since<.25?0.08*(1-since/.25):0);
+  const hx=Math.sin(abs*2.1)*8, hy=Math.cos(abs*1.7)*6;
+  x.save();x.translate(540+hx,1000+hy);x.scale(zoom,zoom);x.translate(-540,-1000);
+  stage(abs,cur==='b3'?40:200);
+  // warm glow at end
+  if(cur==='b3'){x.save();x.globalCompositeOperation='lighter';const g=x.createRadialGradient(540,1150,50,540,1150,700);g.addColorStop(0,`rgba(255,170,80,${.35*cl(since/.6,0,1)})`);g.addColorStop(1,'rgba(255,170,80,0)');x.fillStyle=g;x.fillRect(0,0,W,H);x.restore()}
+  const ph=(lt/BEAT)%1;const bounce=-Math.abs(Math.sin(ph*Math.PI))*(cur==='b3'?50:30);
+  const pop=since<.3?1+.12*Math.sin(since/.3*Math.PI):1;
+  const shiver=cur==='a4'?(rnd(Math.floor(abs*30))-.5)*10:cur==='b1'?(rnd(Math.floor(abs*30))-.5)*5:0;
+  char(IM[cur],540,1580,1.3*pop,Math.sin(ph*Math.PI*2)*.03,1,shiver,bounce);
+  // sparkles on change
+  if(since<.6&&cur!=='a4'){x.save();x.globalCompositeOperation='lighter';for(let i=0;i<24;i++){const ang=i/24*6.28;const r=150+since*700;x.fillStyle=`rgba(255,240,150,${1-since/.6})`;x.beginPath();x.arc(540+Math.cos(ang)*r,1050+Math.sin(ang)*r*1.2,9,0,7);x.fill()}x.restore()}
+  x.restore();
+  fancamUI(abs,2);
+  const views=['950만 회','1,200만 회','1,800만 회','2,600만 회'];const vi=['a4','b1','b2','b3'].indexOf(cur);
+  viewsBar(abs,vi===3?'조회수 · 🔥 산타랠리 📈':'조회수',views[vi]);
+  // title flash
+  if(lt<1.4){const a=cl(lt/.25,0,1)*cl((1.4-lt)/.3,0,1);x.save();x.fillStyle=`rgba(255,255,255,${cl(1-lt/.2,0,1)*.8})`;x.fillRect(0,0,W,H);x.restore();
+    pill('DAY 2 · 장식이 추가됐다 ✨',520,a,'#191F28',60)}
+  const items=[[T.o1,1,'방한복 착용'],[T.o2,2,'귀·목 보온 (방한모·넥워머)'],[T.o3,3,'방한장갑·핫팩·따뜻한 물']];
+  for(const [s,n,lab] of items){const st=s-T.d2;const nx=(items[n]?items[n][0]-T.d2:99);
+    if(lt>=st&&lt<nx){const a=cl((lt-st)/.25,0,1);bigO(cl((lt-st)/.3,0,1)*(lt-st<1.6?1:cl((2.1-(lt-st))/.4,0,1)),860,560,140);itemLabel(n,lab,a)}}
+  if(cur==='b3'&&since>1.6){caption('이제야 따뜻 😊',520,cl((since-1.6)/.3,0,1),80)}
+}
+
+function scene3(t){ // rules, toss style
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);
+  const a0=cl(t/.4,0,1);
+  x.save();x.globalAlpha=a0;
+  rr(80,250,250,64,32);x.fillStyle='#E8F3FF';x.fill();txt('겨울철 현장',205,283,32,'#3182F6',800);
+  txt('한랭질환 예방수칙',80,400,84,'#191F28',800,'left');
+  txt('저체온증·동상, 이렇게 막아요',80,490,42,'#4E5968',700,'left');
+  x.restore();
+  const rows=[['보온장구 착용','방한복·방한모·방한장갑·방한화, 젖은 양말은 바로 교체'],['따뜻한 물 · 따뜻한 휴게시설','따뜻한 물 마시고, 휴식은 따뜻한 휴게시설에서'],['이상하면 바로 알리기','오한·떨림 등 이상 땐 동료 도움 요청·관리자 호출']];
+  rows.forEach((r,i)=>{const st=.6+i*.9;const a=ease((t-st)/.45);if(a<=0)return;
+    x.save();x.globalAlpha=a;x.translate(0,(1-a)*40);const y=600+i*250;
+    rr(80,y,920,210,36);x.fillStyle='#F2F4F6';x.fill();
+    x.beginPath();x.arc(170,y+105,48,0,7);x.fillStyle='#3182F6';x.fill();txt(String(i+1),170,y+108,50,'#fff',800);
+    txt(r[0],250,y+75,54,'#191F28',800,'left');txt(r[1],250,y+145,32,'#4E5968',600,'left');x.restore()});
+  // nayong warm
+  const na=ease((t-3.4)/.5);if(na>0){x.save();x.globalAlpha=na;const ph=(t/BEAT)%1;char(IM.b3,820,1700-Math.abs(Math.sin(ph*Math.PI))*18,.5);x.restore()}
+  const ca=ease((t-3.2)/.5);
+  if(ca>0){x.save();x.globalAlpha=ca;rr(80,1400,560,150,30);x.fillStyle='#3182F6';x.fill();txt('산타복은 무대에서만!',360,1450,40,'#fff',800);txt('현장에선 따뜻하게 🧤',360,1505,40,'#fff',800);x.restore()}
+  x.save();x.globalAlpha=a0;
+  txt('출처: {출처}',540,1745,28,'#8B95A1',600);
+  txt('{소속표기}',540,1800,30,'#4E5968',700);
+  x.restore();
+}
+
+function scene4(t){
+  x.drawImage(IM.logo,0,0,W,H);
+  x.fillStyle=`rgba(0,0,0,${1-ease(t/.5)})`;x.fillRect(0,0,W,H);
+}
+
+window.render=(t)=>{
+  x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W,H);
+  if(t<T.d2) scene1(t);
+  else if(t<T.rules) scene2(t-T.d2);
+  else if(t<T.logo) scene3(t-T.rules);
+  else scene4(t-T.logo);
+  // fade transitions
+  const fades=[T.rules,T.logo];for(const f of fades){const d=Math.abs(t-f);if(d<.18){x.fillStyle=`rgba(255,255,255,${(1-d/.18)*.9})`;x.fillRect(0,0,W,H)}}
+};
+</script></body></html>

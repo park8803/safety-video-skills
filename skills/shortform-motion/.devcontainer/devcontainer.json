@@ -1,0 +1,7 @@
+{
+  "name": "shortform-motion",
+  "image": "mcr.microsoft.com/devcontainers/python:3.11",
+  "features": { "ghcr.io/devcontainers/features/node:1": { "version": "20" } },
+  "postCreateCommand": "bash setup.sh",
+  "customizations": { "vscode": { "extensions": ["anthropic.claude-code"] } }
+}

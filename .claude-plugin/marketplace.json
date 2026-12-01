@@ -1,0 +1,26 @@
+{
+  "name": "safety-video-skills",
+  "owner": {
+    "name": "park8803"
+  },
+  "metadata": {
+    "description": "현장 안전보건팀 영상 제작 스킬 모음"
+  },
+  "plugins": [
+    {
+      "name": "safety-video",
+      "source": "./",
+      "description": "현장 안전보건 영상 제작 스킬 묶음(숏폼 모션, Weekly Topic, 밈 패러디, 마음 돌봄, 외국어판, 공유용 내보내기)",
+      "version": "1.0.0",
+      "skills": [
+        "./skills/shortform-motion",
+        "./skills/weekly-topic-shortform",
+        "./skills/meme-parody-edu",
+        "./skills/care-story-video",
+        "./skills/multilingual-shortform",
+        "./skills/share-export"
+      ],
+      "strict": false
+    }
+  ]
+}
