@@ -20,7 +20,8 @@
 ### claude.ai (웹·데스크톱 앱)
 1. `dist/` 폴더에서 원하는 스킬 zip을 받습니다(가입 필요 없음). 전부 받으려면 **Code → Download ZIP**.
 2. claude.ai **설정 → 기능(Capabilities) → 스킬(Skills)**에서 **스킬 업로드**를 누르고 `dist/<스킬이름>.zip`을 올립니다.
-3. 대화에서 "위클리토픽 16편 넘어짐 주제로 숏폼 만들어 줘"처럼 말하면 Claude가 해당 스킬을 씁니다.
+3. 같은 **기능(Capabilities)** 화면에서 **코드 실행(Code execution)**을 켭니다. 숏폼 제작 스킬은 ffmpeg·Node(Remotion) 같은 프로그램을 실제로 돌려 영상을 렌더하므로, 코드 실행이 꺼져 있으면 대본·구성까지는 되어도 영상 파일이 나오지 않습니다.
+4. 대화에서 "위클리토픽 16편 넘어짐 주제로 숏폼 만들어 줘"처럼 말하면 Claude가 해당 스킬을 씁니다.
 
 ### Claude Code
 ```bash
@@ -37,6 +38,6 @@ cp -r safety-video-skills/skills/meme-parody-edu ~/.claude/skills/
 스킬 안의 `{팀명}`, `{소속표기}`, `{공유_폴더}`, `{로고_파일}`, `{비상연락처}` 같은 자리표시자는 쓰는 분의 값으로 바꾸거나, 처음 쓸 때 Claude가 물어보면 답하면 됩니다. 회사 로고·사내 지침 원문·현장 사진·목소리·음악 파일, API 키는 저장소에 넣지 않았습니다.
 
 ## 필요한 도구 (영상 렌더까지 하려면)
-- Claude Code(코드 실행 가능 환경) 또는 claude.ai의 코드 실행 기능
+- Claude Code(코드 실행 가능 환경) 또는 claude.ai의 **코드 실행(Code execution)을 켠** 상태
 - ffmpeg, Python 3, Node.js(Remotion·Playwright)
 - (선택) ElevenLabs(목소리), 이미지·영상 생성 도구(장면)
