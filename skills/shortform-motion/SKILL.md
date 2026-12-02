@@ -20,9 +20,10 @@ description: 세로 숏폼(9:16) 안전·건설 상식 영상(쇼츠·릴스)을
 | 편 폴더 (편 폴더) | `$SFM_EPISODES_DIR/<날짜>_<주제>/` |
 | Remotion 프로젝트 Remotion, `shortform-series\*.tsx` | `remotion/` (`$SFM_REMOTION_DIR`), 화면 코드는 `remotion/src/` |
 | 편 폴더 `work\` 스크립트 | `scripts/` 를 새 편 폴더 `work/` 로 복사해서 쓴다 |
-| `_표지_20261119\work\make_covers.py`, `encode.sh` | `scripts/make_cover.py`, `scripts/encode_cover.sh` |
+| 표지 스크립트 `make_covers.py`, `encode.sh`(원래 PC 작업 폴더) | `scripts/make_cover.py`, `scripts/encode_cover.sh` |
 | 회사 로고 경로 | 들어 있지 않음. `remotion/public/logo_ci.png` 자리에 쓸 수 있는 로고·채널 그림을 직접 넣는다 |
-| 사내 지침 원문 폴더, korean-law MCP | 들어 있지 않음. 근거 원문은 사용하는 곳에서 따로 준비 |
+| 표지용 글꼴 `fonts/NotoSansKR-VF.ttf` | 패키지에 글꼴 파일은 넣지 않았다. 시스템 한글 글꼴을 자동으로 찾고, 없으면 `config.env`의 `SFM_FONT_SANS`에 경로를 넣는다 |
+| 사내 지침 원문 폴더, korean-law MCP | 들어 있지 않음(저장소에 `.mcp.json`도 없다). 근거 원문은 사용하는 곳에서 따로 준비 |
 | Gemini(agy)·Codex 교차검토 | 그 환경에 해당 도구가 없으면 생략하고, check.md에 '미실시'로 적는다 |
 | 공유 드라이브 업로드 | 패키지에서는 하지 않는다. 결과 mp4는 편 폴더에만 둔다 |
 
