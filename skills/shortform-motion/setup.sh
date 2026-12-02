@@ -10,5 +10,6 @@ $SUDO apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core \
   || $SUDO apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core libnss3 libgbm-dev libasound2t64
 python3 -m pip install -r scripts/requirements.txt
 (cd remotion && npm install && npx remotion browser ensure)
-[ -f config.env ] || { cp config.example.env config.env; sed -i "s#/workspaces/shortform-motion_package#$(pwd)#g" config.env; }
+[ -f config.env ] || { cp config.example.env config.env; sed -i "s#@SKILL_DIR@#$(pwd)#g" config.env; mkdir -p episodes; }
 echo "설치 끝. 다음: set -a; . ./config.env; set +a && (cd remotion && npx remotion compositions src/index.tsx)"
+echo "새 편 폴더는 \$SFM_EPISODES_DIR(= 이 폴더의 episodes/) 아래에 만든다. 만드는 순서는 PACKAGE_README.md 참고."
