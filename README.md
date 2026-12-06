@@ -40,3 +40,7 @@ cp -r safety-video-skills/skills/meme-parody-edu ~/.claude/skills/
 - Claude Code(코드 실행 가능 환경) 또는 claude.ai의 코드 실행 기능
 - ffmpeg, Python 3, Node.js(Remotion·Playwright)
 - (선택) ElevenLabs(목소리), 이미지·영상 생성 도구(장면)
+
+## 라이선스
+
+[MIT License](LICENSE). 누구나 자유롭게 쓰고, 고치고, 다시 배포할 수 있습니다.
